@@ -305,36 +305,38 @@ private fun SummaryScreen(
     val colors = MaterialTheme.colorScheme
     val totalGlasses = entries.sumOf { it.glasses }
 
-    PageColumn {
+    Column(
+        modifier = Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()
+            .padding(horizontal = 20.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
         ScreenHeader("Water history", "All your saved water records")
         Card(
             modifier = Modifier.fillMaxWidth(),
             colors = CardDefaults.cardColors(containerColor = colors.secondaryContainer),
-            shape = RoundedCornerShape(24.dp)
+            shape = RoundedCornerShape(20.dp)
         ) {
-            Column(modifier = Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text("TOTAL SAVED", color = colors.onSecondaryContainer.copy(alpha = 0.72f), fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                Text(totalGlasses.toString() + " glasses", color = colors.onSecondaryContainer, fontSize = 30.sp, fontWeight = FontWeight.Bold)
-                Text(entries.size.toString() + " saved records", color = colors.onSecondaryContainer, fontSize = 14.sp)
+                Text(totalGlasses.toString() + if (totalGlasses == 1) " glass" else " glasses", color = colors.onSecondaryContainer, fontSize = 25.sp, fontWeight = FontWeight.Bold)
+                Text(entries.size.toString() + if (entries.size == 1) " saved record" else " saved records", color = colors.onSecondaryContainer, fontSize = 13.sp)
             }
         }
-
-        if (entries.isEmpty()) {
-            Text("No records yet. Add a water record to save it in Room.", color = colors.onSurfaceVariant)
-        } else {
-            entries.forEach { entry ->
-                RoomEntryCard(
-                    entry = entry,
-                    onDelete = { viewModel.deleteWaterEntry(entry) }
-                )
+        Column(
+            modifier = Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            if (entries.isEmpty()) {
+                Text("No records yet. Add a water record to save it in Room.", color = colors.onSurfaceVariant)
+            } else {
+                entries.forEach { entry ->
+                    RoomEntryCard(entry = entry, onDelete = { viewModel.deleteWaterEntry(entry) })
+                }
             }
         }
-
-        Button(onClick = onAddRecord, modifier = Modifier.fillMaxWidth()) {
-            Text("Add another record")
-        }
-        Button(onClick = onHome, modifier = Modifier.fillMaxWidth()) {
-            Text("Return home")
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            androidx.compose.material3.OutlinedButton(onClick = onHome, modifier = Modifier.weight(1f)) { Text("Home") }
+            Button(onClick = onAddRecord, modifier = Modifier.weight(1f)) { Text("+ Add record") }
         }
     }
 }
@@ -361,19 +363,18 @@ private fun RoomEntryCard(
         shape = RoundedCornerShape(18.dp),
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
     ) {
-        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Column(modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(entry.glasses.toString() + " glasses", color = colors.onSurface, fontSize = 17.sp, fontWeight = FontWeight.Bold)
+                Text(entry.glasses.toString() + if (entry.glasses == 1) " glass" else " glasses", color = colors.onSurface, fontSize = 17.sp, fontWeight = FontWeight.Bold)
                 Text("ID: " + entry.id, color = colors.primary, fontSize = 12.sp)
             }
             Text(entry.note, color = colors.onSurfaceVariant, fontSize = 14.sp)
             Text(entry.createdAt, color = colors.onSurfaceVariant, fontSize = 12.sp)
-            HorizontalDivider(color = colors.outline.copy(alpha = 0.2f))
-            TextButton(onClick = { confirmDelete = true }, modifier = Modifier.fillMaxWidth()) {
+            TextButton(onClick = { confirmDelete = true }, contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 0.dp)) {
                 Text("Delete record")
             }
         }
