@@ -57,6 +57,7 @@ private object Routes {
     const val Weather = "weather"
     const val Motion = "motion"
     const val Cloud = "cloud"
+    const val Community = "community"
     const val About = "about"
 }
 
@@ -114,7 +115,10 @@ private fun PulsePathRoomNavigation(viewModel: WaterEntryViewModel) {
         }
         composable(Routes.Weather) { WeatherScreen { navController.popBackStack() } }
         composable(Routes.Motion) { MotionScreen { navController.popBackStack() } }
-        composable(Routes.Cloud) { CloudScreen(viewModel) { navController.popBackStack() } }
+        composable(Routes.Cloud) {
+            CloudScreen(viewModel, onCommunity = { navController.navigate(Routes.Community) }) { navController.popBackStack() }
+        }
+        composable(Routes.Community) { CommunityScreen(viewModel) { navController.popBackStack() } }
         composable(Routes.About) { AboutScreen { navController.popBackStack() } }
     }
 }

@@ -173,7 +173,7 @@ fun MotionScreen(onBack: () -> Unit) {
 }
 
 @Composable
-fun CloudScreen(viewModel: WaterEntryViewModel, onBack: () -> Unit) {
+fun CloudScreen(viewModel: WaterEntryViewModel, onCommunity: () -> Unit, onBack: () -> Unit) {
     val entries by viewModel.waterEntries.collectAsState()
     val newest = entries.firstOrNull()
     val colors = MaterialTheme.colorScheme
@@ -236,6 +236,7 @@ fun CloudScreen(viewModel: WaterEntryViewModel, onBack: () -> Unit) {
             }
         }, modifier = Modifier.fillMaxWidth()) { Text(if (busy) "Backing up…" else "Back up latest record") }
         Text("An anonymous account separates records by user. Uninstalling the app or clearing its data may make this anonymous backup inaccessible.", color = colors.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+        OutlinedButton(onClick = onCommunity, modifier = Modifier.fillMaxWidth()) { Text("Explore community hydration") }
     }
 }
 

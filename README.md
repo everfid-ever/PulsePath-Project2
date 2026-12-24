@@ -1,26 +1,28 @@
 # PulsePath Project 2
 
-SDG 3: Good Health and Well-being. PulsePath tracks local water records, displays current Kuala Lumpur weather, reads the device accelerometer, and can back up a record to Cloud Firestore.
+PulsePath is an Android hydration app supporting SDG 3: Good Health and Well-being. It stores water records on the device, displays live Kuala Lumpur weather, shows accelerometer readings, and offers a personal cloud backup and an opt-in community hydration feed.
 
-## Build
+## Features
 
-Open this folder in Android Studio and run the app configuration. The application ID is com.example.pulsepath.project2. The Room database is pulsepath_database, with table water_entries.
+- Room stores, displays, and deletes local water records.
+- Open-Meteo provides live weather for fixed Kuala Lumpur coordinates through a REST API.
+- The accelerometer displays device acceleration along the X, Y, and Z axes.
+- Firebase Authentication and Cloud Firestore support manual backup of the latest water record.
+- The community feed lets a user share the latest record's glass count and sharing time. Other signed-in users can view it, and its owner can delete it. Personal notes are not shared to the community.
 
-## Firebase setup
+## Build and Firebase setup
 
-1. Create a Firebase project and register an Android app with package name com.example.pulsepath.project2.
-2. Create a Cloud Firestore database. Configure security rules appropriate for your project and authentication policy. Enable Firebase Authentication with the Anonymous sign-in provider. Configure Firestore rules so an authenticated user can access only their own users/{userId}/water_backups/{backupId} documents.
-3. Put the matching google-services.json file in the app directory; the Google services plugin reads it during the build.
-4. Run the app, add a local record, open Cloud backup and tap Backup newest record. Verify the document under users/{userId}/water_backups in the Firestore console.
-5. If access is denied, use an instructor-approved, limited-scope test setup. Do not upload sensitive data or leave an unrestricted database publicly writable.
-
-The app uses Firebase configuration from google-services.json. This prototype uploads one record only on explicit action; it uses anonymous authentication and does not provide automatic sync, cloud retrieval, or conflict handling. An anonymous account may be lost after app data is cleared or the app is uninstalled, so this is not a cross-device recovery solution.
+1. Open this folder in Android Studio, allow Gradle to sync, and run the app configuration. The application ID is `com.example.pulsepath.project2`.
+2. Create a Firebase project, register an Android app with that application ID, and place its matching `google-services.json` in the `app` directory. This configuration file is not included in this repository.
+3. Create a Cloud Firestore database and enable the Anonymous sign-in provider in Firebase Authentication.
+4. Review and publish the repository's `firestore.rules` in Firestore Database → Rules. These rules preserve private user backups and allow authenticated community sharing.
+5. Add a local water record, open Cloud backup, and tap **Back up latest record** to test personal backup. Choose **Explore community hydration** and tap **Share latest record** to test the shared feed.
 
 ## Verify
 
-- Add a water record, restart the app, and verify it is still shown.
-- Open Live weather and refresh; the response comes from Open-Meteo, using fixed Kuala Lumpur coordinates.
-- Open Movement sensor and tilt a device, or use the emulator's virtual accelerometer controls.
-- After Firebase configuration, upload a sample record and inspect it in Firestore.
+- Add a water record, restart the app, and confirm that it remains available locally.
+- Open Weather and refresh the Open-Meteo response. Open Movement and tilt the device or use the emulator's virtual accelerometer controls.
+- Check the personal backup at `users/{userId}/water_backups/{backupId}` and the community share at `community_water_entries/{postId}` in Firestore.
+- Use two separately authenticated installations to verify that both can see community shares and that users cannot delete another user's share.
 
-The accelerometer includes gravity and is not a step counter. The records screen sums all stored entries, not only records from the current day.
+Personal backup is manual and stores only the latest record when requested; it does not restore records or automatically synchronize Room. Clearing app data or uninstalling may make an anonymous account's personal backup inaccessible. The community feed shows up to 30 recent shares. The accelerometer includes gravity and is not a step counter. The home screen totals all saved entries, not only entries from the current day.

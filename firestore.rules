@@ -1,0 +1,21 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{userId}/water_backups/{backupId} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
+    match /community_water_entries/{postId} {
+      allow read: if request.auth != null;
+      allow create: if request.auth != null
+        && request.resource.data.keys().hasAll(['ownerId', 'glasses', 'sharedAt'])
+        && request.resource.data.keys().hasOnly(['ownerId', 'glasses', 'sharedAt'])
+        && request.resource.data.ownerId == request.auth.uid
+        && request.resource.data.glasses is int
+        && request.resource.data.glasses >= 1
+        && request.resource.data.glasses <= 12
+        && request.resource.data.sharedAt == request.time;
+      allow delete: if request.auth != null && resource.data.ownerId == request.auth.uid;
+      allow update: if false;
+    }
+  }
+}
